@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="13" failures="2" errors="0" time="1.578">
+  <testsuite name="Authentication Tests" errors="0" failures="0" skipped="0" timestamp="2025-09-05T16:26:25" time="1.167" tests="4">
+    <testcase classname="Authentication Tests Valid token should authenticate successfully" name="Authentication Tests Valid token should authenticate successfully" time="0.329">
+    </testcase>
+    <testcase classname="Authentication Tests Invalid token should be rejected" name="Authentication Tests Invalid token should be rejected" time="0.175">
+    </testcase>
+    <testcase classname="Authentication Tests Missing token should return 401" name="Authentication Tests Missing token should return 401" time="0.183">
+    </testcase>
+    <testcase classname="Authentication Tests Token should have proper permissions" name="Authentication Tests Token should have proper permissions" time="0.189">
+    </testcase>
+  </testsuite>
+  <testsuite name="API Health Checks" errors="0" failures="1" skipped="0" timestamp="2025-09-05T16:26:25" time="1.204" tests="4">
+    <testcase classname="API Health Checks CircleCI API should be accessible" name="API Health Checks CircleCI API should be accessible" time="0.326">
+    </testcase>
+    <testcase classname="API Health Checks API response time should be acceptable" name="API Health Checks API response time should be acceptable" time="0.191">
+    </testcase>
+    <testcase classname="API Health Checks API should return proper error for invalid endpoints" name="API Health Checks API should return proper error for invalid endpoints" time="0.193">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 404
+Received: 401
+    at Object.toBe (/Users/nkuriakose/CircleCI-Postman-APITesting/tests/api-tests/health-check.test.js:62:38)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="API Health Checks API should reject requests without authentication" name="API Health Checks API should reject requests without authentication" time="0.192">
+    </testcase>
+  </testsuite>
+  <testsuite name="API Endpoints Tests" errors="0" failures="1" skipped="0" timestamp="2025-09-05T16:26:25" time="1.433" tests="5">
+    <testcase classname="API Endpoints Tests GET /me should return user information" name="API Endpoints Tests GET /me should return user information" time="0.322">
+    </testcase>
+    <testcase classname="API Endpoints Tests GET /projects should return user projects" name="API Endpoints Tests GET /projects should return user projects" time="0.19">
+    </testcase>
+    <testcase classname="API Endpoints Tests GET /project/:slug/pipeline should return pipelines" name="API Endpoints Tests GET /project/:slug/pipeline should return pipelines" time="0.198">
+    </testcase>
+    <testcase classname="API Endpoints Tests API should handle rate limiting gracefully" name="API Endpoints Tests API should handle rate limiting gracefully" time="0.207">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+    at toBe (/Users/nkuriakose/CircleCI-Postman-APITesting/tests/api-tests/endpoints.test.js:83:54)
+    at Array.forEach (&lt;anonymous&gt;)
+    at Object.forEach (/Users/nkuriakose/CircleCI-Postman-APITesting/tests/api-tests/endpoints.test.js:81:15)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)</failure>
+    </testcase>
+    <testcase classname="API Endpoints Tests API should return consistent response format" name="API Endpoints Tests API should return consistent response format" time="0.209">
+    </testcase>
+  </testsuite>
+</testsuites>

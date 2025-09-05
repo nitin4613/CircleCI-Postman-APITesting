@@ -1,0 +1,39 @@
+{
+  "name": "circleci-flaky-test-demo",
+  "version": "1.0.0",
+  "description": "CircleCI Flaky Test Detection Demo",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest",
+    "test:unit": "jest tests/unit-tests",
+    "test:api": "jest tests/api-tests",
+    "test:integration": "jest tests/integration-tests",
+    "test:flaky": "jest tests/flaky-tests-simulation",
+    "test:all": "npm run test:unit && npm run test:api && npm run test:integration",
+    "test:flaky-demo": "node scripts/run-flaky-demo.js",
+    "detect-flaky": "node scripts/flaky-test-detector.js",
+    "generate-report": "node scripts/generate-test-report.js",
+    "demo": "bash demo/run-demo.sh"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "colors": "^1.4.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-junit": "^16.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "reporters": [
+      "default",
+      ["jest-junit", {
+        "outputDirectory": "test-results",
+        "outputName": "junit.xml"
+      }]
+    ],
+    "collectCoverage": true,
+    "coverageDirectory": "coverage",
+    "testMatch": ["**/tests/**/*.test.js"]
+  }
+}

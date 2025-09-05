@@ -1,0 +1,30 @@
+{
+  "timestamp": "2025-09-05T16:26:27.043Z",
+  "demoMode": true,
+  "circleCIFeatures": {
+    "automaticFlakyDetection": true,
+    "testInsightsDashboard": true,
+    "apiAccess": true,
+    "intelligentRetries": true,
+    "performanceAnalysis": true
+  },
+  "keyCapabilities": [
+    "Automatic identification of flaky tests across 14-day window",
+    "No custom detection scripts required - built into CircleCI",
+    "Visual Test Insights dashboard with trends and patterns",
+    "API access for programmatic integration",
+    "Integration with existing CI/CD workflows",
+    "Test performance metrics and slowest test identification"
+  ],
+  "demoResults": {
+    "simulatedFlakyTests": 5,
+    "testCategoriesAnalyzed": [
+      "timing",
+      "network",
+      "resource",
+      "race-conditions"
+    ],
+    "timesSaved": "Up to 2,000 hours/day across CircleCI users",
+    "averageFailedWorkflowWaste": "30 minutes per failure"
+  }
+}

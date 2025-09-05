@@ -301,6 +301,215 @@ jobs:
             ls -la build/
             echo "Deployment completed at $(date)"
 
+  install-dependencies:
+    docker:
+      - image: cimg/node:16.15
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Install Node.js Dependencies
+          command: |
+            npm install
+      - persist_to_workspace:
+          root: .
+          paths:
+            - node_modules
+            - package.json
+            - package-lock.json
+
+  run-test-suite-for-insights:
+    parameters:
+      run_id:
+        type: integer
+        default: 1
+      suite_name:
+        type: string
+        default: "comprehensive"
+    docker:
+      - image: cimg/node:16.15
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Run Test Suite for CircleCI Test Insights (Run << parameters.run_id >>)
+          command: |
+            echo "Running test suite '<< parameters.suite_name >>' - iteration << parameters.run_id >>"
+            echo "This run will feed data to CircleCI's Test Insights for flaky test detection"
+            
+            # Create test results directory with proper structure for CircleCI Test Insights
+            mkdir -p test-results
+            
+            # Run different test suites based on parameter
+            case "<< parameters.suite_name >>" in
+              "flaky")
+                echo "Running flaky test simulation suite..."
+                npm run test:flaky -- --testResultsProcessor=jest-junit
+                ;;
+              "api")
+                echo "Running API test suite..."
+                npm run test:api -- --testResultsProcessor=jest-junit
+                ;;
+              "unit")
+                echo "Running unit test suite..."
+                npm run test:unit -- --testResultsProcessor=jest-junit
+                ;;
+              *)
+                echo "Running comprehensive test suite..."
+                npm run test:all -- --testResultsProcessor=jest-junit
+                ;;
+            esac
+            
+            # Add metadata for tracking across runs
+            echo "Test run << parameters.run_id >> completed for suite: << parameters.suite_name >>"
+            echo "Results will be analyzed by CircleCI Test Insights for flaky test patterns"
+      - store_test_results:
+          path: test-results
+      - store_artifacts:
+          path: test-results
+          destination: test-insights-data/run-<< parameters.run_id >>-<< parameters.suite_name >>
+
+  # Demonstrate test retry functionality for known flaky tests
+  test-with-retry:
+    docker:
+      - image: cimg/node:16.15
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Run Tests with Automatic Retry for Flaky Tests
+          command: |
+            echo "Demonstrating CircleCI's test retry capability for flaky tests"
+            
+            # First attempt
+            echo "Initial test run..."
+            if npm run test:flaky; then
+              echo "Tests passed on first attempt"
+            else
+              echo "Some tests failed - CircleCI can automatically retry flaky tests"
+              echo "In a real scenario, CircleCI Test Insights would identify which tests are flaky"
+              echo "and only retry those specific tests rather than the entire suite"
+              
+              # Simulate targeted retry of flaky tests
+              echo "Retrying potentially flaky tests..."
+              npm run test:flaky -- --testNamePattern="flaky|intermittent|timing|network"
+            fi
+      - store_test_results:
+          path: test-results
+
+  demonstrate-test-insights-api:
+    docker:
+      - image: cimg/node:16.15
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Demonstrate CircleCI Test Insights API Integration
+          command: |
+            echo "Demonstrating how to access CircleCI Test Insights data via API..."
+            echo "This shows how CircleCI automatically identifies flaky tests"
+            node scripts/circleci-test-insights-demo.js
+      - store_artifacts:
+          path: test-insights-demo
+          destination: circleci-test-insights
+
+  generate-flaky-test-report:
+    docker:
+      - image: cimg/node:16.15
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Generate Flaky Test Dashboard
+          command: |
+            echo "Generating flaky test report dashboard..."
+            node scripts/generate-test-report.js
+      - store_artifacts:
+          path: reports
+          destination: flaky-test-dashboard
+
+  isolate-flaky-tests:
+    docker:
+      - image: cimg/node:16.15
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Create Flaky Test Isolation Config
+          command: |
+            echo "Creating isolation configuration for identified flaky tests..."
+            if [ -f flaky-analysis/flaky-tests.json ]; then
+              node scripts/create-isolation-config.js
+              echo "Flaky test isolation configuration created"
+            else
+              echo "No flaky tests identified"
+            fi
+      - store_artifacts:
+          path: isolation-config
+          destination: flaky-test-isolation
+
+  stability-test-suite:
+    parameters:
+      iteration:
+        type: integer
+        default: 1
+    docker:
+      - image: cimg/node:16.15
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Run Stability Test Iteration << parameters.iteration >>
+          command: |
+            echo "Running stability test iteration << parameters.iteration >>"
+            mkdir -p stability-results/iteration-<< parameters.iteration >>
+            
+            # Run comprehensive test suite
+            npm run test:all 2>&1 | tee stability-results/iteration-<< parameters.iteration >>/output.log || true
+            
+            # Store iteration metadata
+            echo "{\"iteration\": << parameters.iteration >>, \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\", \"pipeline_id\": \"$CIRCLE_WORKFLOW_ID\"}" > stability-results/iteration-<< parameters.iteration >>/metadata.json
+      - store_test_results:
+          path: test-results
+      - store_artifacts:
+          path: stability-results/iteration-<< parameters.iteration >>
+          destination: stability-tests/iteration-<< parameters.iteration >>
+      - persist_to_workspace:
+          root: .
+          paths:
+            - stability-results/iteration-<< parameters.iteration >>
+
+  analyze-stability-trends:
+    docker:
+      - image: cimg/node:16.15
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Analyze Long-term Stability Trends
+          command: |
+            echo "Analyzing stability trends across iterations..."
+            node scripts/analyze-stability-trends.js
+      - store_artifacts:
+          path: stability-analysis
+          destination: stability-trend-analysis
+
+  update-flaky-test-dashboard:
+    docker:
+      - image: cimg/node:16.15
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Update Flaky Test Dashboard
+          command: |
+            echo "Updating flaky test monitoring dashboard..."
+            node scripts/update-dashboard.js
+            echo "Dashboard updated with latest stability data"
+      - store_artifacts:
+          path: dashboard
+          destination: monitoring-dashboard
+
 workflows:
   build-test-deploy:
     jobs:
@@ -356,6 +565,82 @@ workflows:
       - deploy-production:
           requires:
             - approve-production-deployment
+
+  # CircleCI Test Insights Demo - Automatic Flaky Test Detection
+  circleci-test-insights-demo:
+    jobs:
+      - prepare-environment
+      - install-dependencies:
+          requires:
+            - prepare-environment
+      # Run multiple iterations to generate data for CircleCI's Test Insights
+      - run-test-suite-for-insights:
+          name: "test-run-flaky-1"
+          run_id: 1
+          suite_name: "flaky"
+          requires:
+            - install-dependencies
+      - run-test-suite-for-insights:
+          name: "test-run-flaky-2"
+          run_id: 2
+          suite_name: "flaky"
+          requires:
+            - install-dependencies
+      - run-test-suite-for-insights:
+          name: "test-run-flaky-3"
+          run_id: 3
+          suite_name: "flaky"
+          requires:
+            - install-dependencies
+      - run-test-suite-for-insights:
+          name: "test-run-api-1"
+          run_id: 1
+          suite_name: "api"
+          requires:
+            - install-dependencies
+      - run-test-suite-for-insights:
+          name: "test-run-api-2"
+          run_id: 2
+          suite_name: "api"  
+          requires:
+            - install-dependencies
+      # Demonstrate Test Insights API integration
+      - demonstrate-test-insights-api:
+          requires:
+            - test-run-flaky-1
+            - test-run-flaky-2
+            - test-run-flaky-3
+            - test-run-api-1
+            - test-run-api-2
+      # Show intelligent test retry capability  
+      - test-with-retry:
+          requires:
+            - demonstrate-test-insights-api
+
+  nightly-stability-check:
+    triggers:
+      - schedule:
+          cron: "0 2 * * *"  # Run at 2 AM daily
+          filters:
+            branches:
+              only: main
+    jobs:
+      - prepare-environment
+      - install-dependencies:
+          requires:
+            - prepare-environment
+      - stability-test-suite:
+          matrix:
+            parameters:
+              iteration: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+          requires:
+            - install-dependencies
+      - analyze-stability-trends:
+          requires:
+            - stability-test-suite
+      - update-flaky-test-dashboard:
+          requires:
+            - analyze-stability-trends
 
   nightly-api-health-check:
     triggers:

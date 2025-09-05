@@ -1,0 +1,267 @@
+
+> circleci-flaky-test-demo@1.0.0 test:flaky
+> jest tests/flaky-tests-simulation
+
+FAIL tests/flaky-tests-simulation/timing-sensitive.test.js
+  ● Console
+
+    console.log
+      [FLAKY TEST] Expected: ~100ms, Actual: 132ms
+
+      at Object.log (tests/flaky-tests-simulation/timing-sensitive.test.js:19:13)
+
+    console.log
+      [FLAKY TEST] Operations completed in order: operation3, operation2, operation1
+
+      at Object.log (tests/flaky-tests-simulation/timing-sensitive.test.js:56:13)
+
+    console.log
+      [FLAKY TEST] Final counter value: 3
+
+      at Object.log (tests/flaky-tests-simulation/timing-sensitive.test.js:57:13)
+
+    console.log
+      [FLAKY TEST] Expected total time: 60ms, Actual: 62ms
+
+      at Object.log (tests/flaky-tests-simulation/timing-sensitive.test.js:81:13)
+
+    console.log
+      [FLAKY TEST] Event triggered: init
+
+      at log (tests/flaky-tests-simulation/timing-sensitive.test.js:103:15)
+          at async Promise.all (index 0)
+
+    console.log
+      [FLAKY TEST] Event triggered: processing
+
+      at log (tests/flaky-tests-simulation/timing-sensitive.test.js:103:15)
+          at async Promise.all (index 1)
+
+    console.log
+      [FLAKY TEST] Event triggered: validation
+
+      at log (tests/flaky-tests-simulation/timing-sensitive.test.js:103:15)
+          at async Promise.all (index 2)
+
+    console.log
+      [FLAKY TEST] Event triggered: completion
+
+      at log (tests/flaky-tests-simulation/timing-sensitive.test.js:103:15)
+          at async Promise.all (index 3)
+
+    console.log
+      [FLAKY TEST] Events completed in order: init -> processing -> validation -> completion
+
+      at Object.log (tests/flaky-tests-simulation/timing-sensitive.test.js:116:13)
+
+    console.log
+      [FLAKY TEST] Success threshold: 2.39 attempts
+
+      at Object.log (tests/flaky-tests-simulation/timing-sensitive.test.js:140:13)
+
+    console.log
+      [FLAKY TEST] Polling attempt 1/10
+
+      at log (tests/flaky-tests-simulation/timing-sensitive.test.js:145:17)
+
+    console.log
+      [FLAKY TEST] Polling attempt 2/10
+
+      at log (tests/flaky-tests-simulation/timing-sensitive.test.js:145:17)
+
+    console.log
+      [FLAKY TEST] Polling attempt 3/10
+
+      at log (tests/flaky-tests-simulation/timing-sensitive.test.js:145:17)
+
+  ● Timing-Sensitive Test Simulation › Strict timing expectation (flaky)
+
+    Operation took too long: 132ms (expected ~100ms)
+
+      21 |     // This test fails when timing varies beyond expected range
+      22 |     if (actualTime > baseTime + 30) { // Strict timing requirement
+    > 23 |       throw new Error(`Operation took too long: ${actualTime}ms (expected ~${baseTime}ms)`);
+         |             ^
+      24 |     }
+      25 |     
+      26 |     expect(actualTime).toBeGreaterThan(baseTime - 10);
+
+      at Object.<anonymous> (tests/flaky-tests-simulation/timing-sensitive.test.js:23:13)
+
+FAIL tests/flaky-tests-simulation/intermittent-failure.test.js
+  ● Console
+
+    console.log
+      [FLAKY TEST] Random failure simulation: WILL FAIL
+
+      at Object.log (tests/flaky-tests-simulation/intermittent-failure.test.js:12:13)
+
+    console.log
+      [FLAKY TEST] Simulated memory: 952.53MB, Required: 600MB
+
+      at Object.log (tests/flaky-tests-simulation/intermittent-failure.test.js:55:13)
+
+    console.log
+      [FLAKY TEST] System load: 11.65%, Execution time: 100.00ms
+
+      at Object.log (tests/flaky-tests-simulation/intermittent-failure.test.js:72:13)
+
+    console.log
+      [FLAKY TEST] Network reliability: 33.57%
+
+      at Object.log (tests/flaky-tests-simulation/intermittent-failure.test.js:88:13)
+
+  ● Intermittent Failure Simulation › Database connection test (flaky)
+
+    Database connection timeout - simulated intermittent failure
+
+      16 |     
+      17 |     if (shouldFail) {
+    > 18 |       throw new Error('Database connection timeout - simulated intermittent failure');
+         |             ^
+      19 |     }
+      20 |     
+      21 |     expect(true).toBe(true);
+
+      at Object.<anonymous> (tests/flaky-tests-simulation/intermittent-failure.test.js:18:13)
+
+  ● Intermittent Failure Simulation › Network dependency test (flaky)
+
+    Network error: connection refused - simulated network instability
+
+      93 |     if (networkReliability < networkThreshold) {
+      94 |       const errorType = Math.random() < 0.5 ? 'timeout' : 'connection refused';
+    > 95 |       throw new Error(`Network error: ${errorType} - simulated network instability`);
+         |             ^
+      96 |     }
+      97 |     
+      98 |     expect(networkReliability).toBeGreaterThanOrEqual(0);
+
+      at Object.<anonymous> (tests/flaky-tests-simulation/intermittent-failure.test.js:95:13)
+
+FAIL tests/flaky-tests-simulation/network-dependent.test.js
+  ● Console
+
+    console.log
+      [FLAKY TEST] Network reliability score: 0.299
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:15:13)
+
+    console.log
+      [FLAKY TEST] Network error: ECONNREFUSED
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:38:15)
+
+    console.log
+      [FLAKY TEST] DNS reliability: 87.37%
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:48:13)
+
+    console.log
+      [FLAKY TEST] Making 17 requests (rate limit: 10/1000ms)
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:72:13)
+
+    console.log
+      [FLAKY TEST] Request 12 rate limited
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:83:17)
+
+    console.log
+      [FLAKY TEST] Request 13 rate limited
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:83:17)
+
+    console.log
+      [FLAKY TEST] Successful: 15, Rate limited: 2
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:93:13)
+
+    console.log
+      [FLAKY TEST] SSL handshake reliability: 1.99%
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:104:13)
+
+    console.log
+      [FLAKY TEST] Using CDN node: us-east-1, reliability: 45.55%
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:134:13)
+
+    console.log
+      [FLAKY TEST] Requesting 6 connections (pool size: 5)
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:168:13)
+
+    console.log
+      [FLAKY TEST] Connection 1 established (1/5)
+
+      at log (tests/flaky-tests-simulation/network-dependent.test.js:185:19)
+
+    console.log
+      [FLAKY TEST] Connection 4 established (2/5)
+
+      at log (tests/flaky-tests-simulation/network-dependent.test.js:185:19)
+
+    console.log
+      [FLAKY TEST] Connection 2 established (3/5)
+
+      at log (tests/flaky-tests-simulation/network-dependent.test.js:185:19)
+
+    console.log
+      [FLAKY TEST] Connection 5 established (4/5)
+
+      at log (tests/flaky-tests-simulation/network-dependent.test.js:185:19)
+
+    console.log
+      [FLAKY TEST] Connection 6 established (5/5)
+
+      at log (tests/flaky-tests-simulation/network-dependent.test.js:185:19)
+
+    console.log
+      [FLAKY TEST] Connection 3 failed: pool exhausted
+
+      at log (tests/flaky-tests-simulation/network-dependent.test.js:181:19)
+
+    console.log
+      [FLAKY TEST] Some connections failed (1/6), but within tolerance
+
+      at Object.log (tests/flaky-tests-simulation/network-dependent.test.js:207:15)
+
+  ● Network-Dependent Test Simulation › External API dependency (flaky)
+
+    ECONNREFUSED
+
+      20 |         throw new Error('TIMEOUT');
+      21 |       } else if (networkReliability < errorThreshold) {
+    > 22 |         throw new Error('ECONNREFUSED');
+         |               ^
+      23 |       }
+      24 |       
+      25 |       // Simulate variable response time
+
+      at Object.<anonymous> (tests/flaky-tests-simulation/network-dependent.test.js:22:15)
+
+  ● Network-Dependent Test Simulation › SSL handshake test (flaky)
+
+    SSL handshake failed: SSL_ERROR_HANDSHAKE_FAILURE
+
+      115 |       ];
+      116 |       const errorType = errorTypes[Math.floor(Math.random() * errorTypes.length)];
+    > 117 |       throw new Error(`SSL handshake failed: ${errorType}`);
+          |             ^
+      118 |     }
+      119 |     
+      120 |     // Fail on slow handshake
+
+      at Object.<anonymous> (tests/flaky-tests-simulation/network-dependent.test.js:117:13)
+
+----------|---------|----------|---------|---------|-------------------
+File      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------|---------|----------|---------|---------|-------------------
+All files |       0 |        0 |       0 |       0 |                   
+----------|---------|----------|---------|---------|-------------------
+Test Suites: 3 failed, 3 total
+Tests:       5 failed, 11 passed, 16 total
+Snapshots:   0 total
+Time:        1.51 s
+Ran all test suites matching /tests\/flaky-tests-simulation/i.
