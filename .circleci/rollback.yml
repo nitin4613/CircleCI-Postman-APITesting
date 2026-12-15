@@ -24,8 +24,8 @@ jobs:
       - run:
           name: Perform rollback
           command: |
-            echo "Rolling back to version ${TARGET_VERSION} in production environment"
             # TODO: add rollback logic using ${TARGET_VERSION}
+            echo "Rolling back to version ${TARGET_VERSION}"
       - run:
           name: Update deployment status to failed
           command: circleci run release update deploy-production-rollback --status=FAILED
