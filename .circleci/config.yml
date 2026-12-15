@@ -282,22 +282,11 @@ jobs:
       - attach_workspace:
           at: .
       - run:
-          name: Plan deployment
-          command: |
-            circleci run release plan deploy-staging \
-              --environment-name="staging" \
-              --component-name="${CIRCLE_PROJECT_REPONAME}" \
-              --target-version="1.0.${CIRCLE_BUILD_NUM}-${CIRCLE_SHA1:0:7}"
-      - run:
           name: Deploy to Staging
-          command: |-
+          command: |
             echo "Deploying build $BUILD_ID to staging environment"
             ls -la build/
             echo "Deployment completed at $(date)"
-      - run:
-          name: Update deployment status to failed
-          command: circleci run release update deploy-staging --status=FAILED
-          when: on_fail
 
   deploy-production:
     docker:
@@ -531,12 +520,6 @@ jobs:
       - store_artifacts:
           path: dashboard
           destination: monitoring-dashboard
-  deploy-staging-release:
-    type: release
-    plan_name: deploy-staging
-    validation:
-      enabled: true
-      auto_rollback_on_failure: true
   deploy-production-release:
     type: release
     plan_name: deploy-production
@@ -592,9 +575,6 @@ workflows:
       - deploy-staging:
           requires:
             - collect-reports
-      - deploy-staging-release:
-          requires:
-            - deploy-staging
       - approve-production-deployment:
           type: approval
           requires:
