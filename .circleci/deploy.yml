@@ -1,0 +1,113 @@
+version: 2.1
+
+jobs:
+  deploy-production:
+    docker:
+      - image: cimg/base:2022.06
+    environment:
+      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
+      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
+      NAMESPACE: "<< pipeline.deploy.namespace >>"
+      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Plan release
+          command: |
+            circleci run release plan \
+              --environment-name=${ENVIRONMENT_NAME} \
+              --namespace=${NAMESPACE} \
+              --component-name=${COMPONENT_NAME} \
+              --target-version=${TARGET_VERSION}
+      - run:
+          name: Deploy to Production
+          command: |
+            echo "Deploying build $BUILD_ID to production environment"
+            ls -la build/
+            echo "Deployment completed at $(date)"
+      - run:
+          name: Update deployment status to failed
+          command: circleci run release update --status=FAILED
+          when: on_fail
+  cancel-deploy-production:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - run:
+          name: Update planned release to CANCELED
+          command: |
+            circleci run release update deploy-production \
+              --status=CANCELED
+
+  deploy-staging:
+    docker:
+      - image: cimg/base:2022.06
+    environment:
+      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
+      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
+      NAMESPACE: "<< pipeline.deploy.namespace >>"
+      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
+    steps:
+      - attach_workspace:
+          at: .
+      - run:
+          name: Plan release
+          command: |
+            circleci run release plan \
+              --environment-name=${ENVIRONMENT_NAME} \
+              --namespace=${NAMESPACE} \
+              --component-name=${COMPONENT_NAME} \
+              --target-version=${TARGET_VERSION}
+      - run:
+          name: Deploy to Staging
+          command: |
+            echo "Deploying build $BUILD_ID to staging environment"
+            ls -la build/
+            echo "Deployment completed at $(date)"
+      - run:
+          name: Update deployment status to failed
+          command: circleci run release update --status=FAILED
+          when: on_fail
+  cancel-deploy-staging:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - run:
+          name: Update planned release to CANCELED
+          command: |
+            circleci run release update deploy-staging \
+              --status=CANCELED
+  deploy-staging-release:
+    type: release
+    plan_name: deploy-staging
+    validation:
+      enabled: true
+      auto_rollback_on_failure: true
+  deploy-production-release:
+    type: release
+    plan_name: deploy-production
+    validation:
+      enabled: true
+      auto_rollback_on_failure: true
+
+
+workflows:
+  deploy:
+    jobs:
+      - deploy-production
+      - deploy-production-release:
+          requires:
+            - deploy-production
+      - cancel-deploy-production:
+          requires:
+            - deploy-production:
+              - canceled
+      - deploy-staging
+      - deploy-staging-release:
+          requires:
+            - deploy-staging
+      - cancel-deploy-staging:
+          requires:
+            - deploy-staging:
+              - canceled
